@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>여행 준비물 체크리스트</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo",
+      "Malgun Gothic", sans-serif;
+    background: linear-gradient(135deg, #f6f8fc 0%, #eef2f8 100%);
+    color: #1f2937;
+    display: flex;
+    justify-content: center;
+    padding: 48px 16px;
+  }
+  .app {
+    width: 100%;
+    max-width: 520px;
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(17, 24, 39, 0.06),
+      0 2px 8px rgba(17, 24, 39, 0.04);
+    padding: 32px 28px;
+  }
+  h1 {
+    margin: 0 0 4px;
+    font-size: 22px;
+    letter-spacing: -0.2px;
+  }
+  .subtitle {
+    margin: 0 0 24px;
+    font-size: 13px;
+    color: #6b7280;
+  }
+  .progress { margin-bottom: 20px; }
+  .progress-text {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #4b5563;
+    margin-bottom: 8px;
+  }
+  .progress-text strong { color: #111827; font-weight: 600; }
+  .progress-bar {
+    height: 8px;
+    background: #eef2f7;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #60a5fa, #3b82f6);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+    align-items: center;
+  }
+  .presets-label {
+    font-size: 12px;
+    color: #6b7280;
+    margin-right: 4px;
+  }
+  .preset-btn {
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #374151;
+    background: #f3f4f6;
+    border: 1px solid #e5e7eb;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .preset-btn:hover {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-color: #bfdbfe;
+  }
+  .clear-btn {
+    margin-left: auto;
+    padding: 6px 10px;
+    font-size: 12px;
+    color: #9ca3af;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .clear-btn:hover { background: #fef2f2; color: #ef4444; }
+
+  form {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 14px;
+    font-size: 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #f9fafb;
+    outline: none;
+    transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+  }
+  input[type="text"]:focus {
+    border-color: #3b82f6;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+  }
+  select.category-select {
+    padding: 0 28px 0 12px;
+    font-size: 13px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #f9fafb
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path fill='%236b7280' d='M6 8L2 4h8z'/></svg>")
+      no-repeat right 10px center;
+    appearance: none;
+    cursor: pointer;
+    outline: none;
+    color: #374151;
+  }
+  select.category-select:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+  }
+  button.add-btn {
+    padding: 0 18px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+    background: #3b82f6;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.05s;
+  }
+  button.add-btn:hover { background: #2563eb; }
+  button.add-btn:active { transform: scale(0.97); }
+
+  .group { margin-bottom: 18px; }
+  .group-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #6b7280;
+    text-transform: none;
+    margin-bottom: 6px;
+    padding: 0 4px;
+  }
+  .group-count {
+    font-size: 11px;
+    color: #9ca3af;
+    font-weight: 500;
+  }
+  ul.list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  li.item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 4px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  li.item:last-child { border-bottom: none; }
+  .checkbox {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border: 2px solid #d1d5db;
+    border-radius: 6px;
+    cursor: pointer;
+    flex-shrink: 0;
+    position: relative;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .checkbox:hover { border-color: #3b82f6; }
+  .checkbox:checked { background: #3b82f6; border-color: #3b82f6; }
+  .checkbox:checked::after {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 1px;
+    width: 5px;
+    height: 10px;
+    border: solid #ffffff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .label {
+    flex: 1;
+    font-size: 15px;
+    color: #1f2937;
+    word-break: break-word;
+    cursor: text;
+    padding: 2px 4px;
+    border-radius: 6px;
+    transition: background 0.15s;
+  }
+  .label:hover { background: #f9fafb; }
+  li.done .label {
+    text-decoration: line-through;
+    color: #9ca3af;
+  }
+  .edit-input {
+    flex: 1;
+    padding: 4px 6px;
+    font-size: 15px;
+    font-family: inherit;
+    color: #1f2937;
+    border: 1px solid #3b82f6;
+    border-radius: 6px;
+    background: #ffffff;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+  }
+  .delete-btn {
+    width: 26px;
+    height: 26px;
+    border: none;
+    background: transparent;
+    color: #9ca3af;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: background 0.15s, color 0.15s;
+    flex-shrink: 0;
+  }
+  .delete-btn:hover { background: #fef2f2; color: #ef4444; }
+
+  .empty {
+    text-align: center;
+    color: #9ca3af;
+    font-size: 14px;
+    padding: 32px 0;
+  }
+  .hint {
+    margin-top: 14px;
+    text-align: center;
+    font-size: 11px;
+    color: #b0b6bf;
+  }
+</style>
+</head>
+<body>
+  <main class="app">
+    <h1>여행 준비물 체크리스트</h1>
+    <p class="subtitle">짐 싸기 전, 하나씩 확인해 보세요.</p>
+
+    <div class="progress">
+      <div class="progress-text">
+        <span id="progress-label">0개 중 0개 완료</span>
+        <strong id="progress-percent">0%</strong>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <div class="presets">
+      <span class="presets-label">프리셋</span>
+      <button type="button" class="preset-btn" data-preset="overseas">해외</button>
+      <button type="button" class="preset-btn" data-preset="domestic">국내</button>
+      <button type="button" class="preset-btn" data-preset="camping">캠핑</button>
+      <button type="button" class="preset-btn" data-preset="business">출장</button>
+      <button type="button" class="clear-btn" id="clear-btn">전체 비우기</button>
+    </div>
+
+    <form id="add-form">
+      <input
+        type="text"
+        id="input"
+        placeholder="예: 여권, 충전기, 칫솔..."
+        autocomplete="off"
+        maxlength="60"
+      />
+      <select id="category-select" class="category-select">
+        <!-- options filled by JS -->
+      </select>
+      <button type="submit" class="add-btn">추가</button>
+    </form>
+
+    <div id="groups"></div>
+    <div class="empty" id="empty">아직 추가된 항목이 없습니다. 프리셋을 눌러 시작해 보세요.</div>
+    <div class="hint">항목을 더블 클릭하면 수정할 수 있습니다.</div>
+  </main>
+
+<script>
+  const CATEGORIES = [
+    { id: "docs",     name: "서류",      icon: "📄" },
+    { id: "elec",     name: "전자기기",  icon: "🔌" },
+    { id: "cloth",    name: "의류",      icon: "👕" },
+    { id: "toilet",   name: "세면도구",  icon: "🧴" },
+    { id: "etc",      name: "기타",      icon: "🎒" },
+  ];
+  const CATEGORY_MAP = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
+
+  const PRESETS = {
+    overseas: {
+      label: "해외여행",
+      items: {
+        docs:   ["여권", "비자", "항공권", "여행자보험", "국제운전면허증"],
+        elec:   ["휴대폰 충전기", "보조배터리", "멀티어댑터", "카메라"],
+        cloth:  ["속옷", "양말", "상의", "하의", "잠옷", "외투"],
+        toilet: ["칫솔", "치약", "샴푸", "폼클렌징", "수건"],
+        etc:    ["지갑", "현금/카드", "마스크", "상비약"],
+      },
+    },
+    domestic: {
+      label: "국내여행",
+      items: {
+        docs:   ["신분증", "예약 확인서"],
+        elec:   ["휴대폰 충전기", "보조배터리"],
+        cloth:  ["속옷", "양말", "상의", "하의", "잠옷"],
+        toilet: ["칫솔", "치약", "수건"],
+        etc:    ["지갑", "현금/카드", "마스크"],
+      },
+    },
+    camping: {
+      label: "캠핑",
+      items: {
+        docs:   ["캠핑장 예약 확인서", "신분증"],
+        elec:   ["휴대폰 충전기", "헤드랜턴", "보조배터리"],
+        cloth:  ["방한복", "우비", "등산화", "모자", "장갑"],
+        toilet: ["칫솔", "치약", "물티슈"],
+        etc:    ["텐트", "침낭", "코펠", "버너", "가스", "구급약", "손전등", "라이터"],
+      },
+    },
+    business: {
+      label: "출장",
+      items: {
+        docs:   ["신분증", "명함", "출장 서류"],
+        elec:   ["노트북", "노트북 충전기", "휴대폰 충전기", "마우스"],
+        cloth:  ["정장", "셔츠", "넥타이", "구두", "속옷", "양말"],
+        toilet: ["칫솔", "치약", "면도기", "폼클렌징"],
+        etc:    ["지갑", "우산"],
+      },
+    },
+  };
+
+  const STORAGE_KEY = "travel-checklist-v2";
+  const STORAGE_KEY_LEGACY = "travel-checklist-v1";
+
+  const form = document.getElementById("add-form");
+  const input = document.getElementById("input");
+  const select = document.getElementById("category-select");
+  const groupsEl = document.getElementById("groups");
+  const empty = document.getElementById("empty");
+  const progressLabel = document.getElementById("progress-label");
+  const progressPercent = document.getElementById("progress-percent");
+  const progressFill = document.getElementById("progress-fill");
+  const clearBtn = document.getElementById("clear-btn");
+
+  CATEGORIES.forEach((c) => {
+    const opt = document.createElement("option");
+    opt.value = c.id;
+    opt.textContent = `${c.icon} ${c.name}`;
+    select.appendChild(opt);
+  });
+  select.value = "etc";
+
+  function load() {
+    try {
+      let raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        const legacy = localStorage.getItem(STORAGE_KEY_LEGACY);
+        if (legacy) {
+          const d = JSON.parse(legacy);
+          const migrated = (Array.isArray(d.items) ? d.items : []).map((i) => ({
+            id: i.id,
+            text: i.text,
+            done: !!i.done,
+            category: "etc",
+          }));
+          return {
+            items: migrated,
+            nextId:
+              typeof d.nextId === "number" && d.nextId > 0
+                ? d.nextId
+                : migrated.reduce((m, i) => Math.max(m, i.id || 0), 0) + 1,
+          };
+        }
+        return { items: [], nextId: 1 };
+      }
+      const data = JSON.parse(raw);
+      const items = (Array.isArray(data.items) ? data.items : []).map((i) => ({
+        id: i.id,
+        text: i.text,
+        done: !!i.done,
+        category: CATEGORY_MAP[i.category] ? i.category : "etc",
+      }));
+      const nextId =
+        typeof data.nextId === "number" && data.nextId > 0
+          ? data.nextId
+          : items.reduce((m, i) => Math.max(m, i.id || 0), 0) + 1;
+      return { items, nextId };
+    } catch {
+      return { items: [], nextId: 1 };
+    }
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ items, nextId }));
+    } catch {}
+  }
+
+  const loaded = load();
+  let items = loaded.items;
+  let nextId = loaded.nextId;
+  let editingId = null;
+
+  function addItem(text, category) {
+    const t = text.trim();
+    if (!t) return;
+    items.push({ id: nextId++, text: t, done: false, category });
+  }
+
+  function startEdit(item, labelEl) {
+    if (editingId !== null) return;
+    editingId = item.id;
+
+    const inputEl = document.createElement("input");
+    inputEl.type = "text";
+    inputEl.className = "edit-input";
+    inputEl.value = item.text;
+    inputEl.maxLength = 60;
+
+    let finished = false;
+    const commit = (save) => {
+      if (finished) return;
+      finished = true;
+      if (save) {
+        const v = inputEl.value.trim();
+        if (v) item.text = v;
+      }
+      editingId = null;
+      render();
+    };
+
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        commit(true);
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        commit(false);
+      }
+    });
+    inputEl.addEventListener("blur", () => commit(true));
+
+    labelEl.replaceWith(inputEl);
+    inputEl.focus();
+    inputEl.select();
+  }
+
+  function render() {
+    groupsEl.innerHTML = "";
+
+    const byCategory = {};
+    CATEGORIES.forEach((c) => (byCategory[c.id] = []));
+    items.forEach((i) => {
+      const key = byCategory[i.category] ? i.category : "etc";
+      byCategory[key].push(i);
+    });
+
+    CATEGORIES.forEach((cat) => {
+      const arr = byCategory[cat.id];
+      if (arr.length === 0) return;
+
+      const group = document.createElement("section");
+      group.className = "group";
+
+      const header = document.createElement("div");
+      header.className = "group-header";
+      const doneCount = arr.filter((i) => i.done).length;
+      header.innerHTML =
+        `<span>${cat.icon}</span><span>${cat.name}</span>` +
+        `<span class="group-count">${doneCount}/${arr.length}</span>`;
+      group.appendChild(header);
+
+      const ul = document.createElement("ul");
+      ul.className = "list";
+
+      arr.forEach((item) => {
+        const li = document.createElement("li");
+        li.className = "item" + (item.done ? " done" : "");
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "checkbox";
+        checkbox.checked = item.done;
+        checkbox.addEventListener("change", () => {
+          item.done = checkbox.checked;
+          render();
+        });
+
+        const label = document.createElement("span");
+        label.className = "label";
+        label.textContent = item.text;
+        label.title = "두 번 클릭하여 수정";
+        label.addEventListener("dblclick", () => startEdit(item, label));
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "delete-btn";
+        del.setAttribute("aria-label", "삭제");
+        del.textContent = "×";
+        del.addEventListener("click", () => {
+          items = items.filter((i) => i.id !== item.id);
+          render();
+        });
+
+        li.append(checkbox, label, del);
+        ul.appendChild(li);
+      });
+
+      group.appendChild(ul);
+      groupsEl.appendChild(group);
+    });
+
+    empty.style.display = items.length === 0 ? "block" : "none";
+
+    const total = items.length;
+    const done = items.filter((i) => i.done).length;
+    const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+    progressLabel.textContent = `${total}개 중 ${done}개 완료`;
+    progressPercent.textContent = `${percent}%`;
+    progressFill.style.width = `${percent}%`;
+
+    save();
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    addItem(input.value, select.value);
+    input.value = "";
+    input.focus();
+    render();
+  });
+
+  document.querySelectorAll(".preset-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const preset = PRESETS[btn.dataset.preset];
+      if (!preset) return;
+      const existing = new Set(items.map((i) => `${i.category}::${i.text}`));
+      Object.entries(preset.items).forEach(([catId, names]) => {
+        names.forEach((name) => {
+          const key = `${catId}::${name}`;
+          if (existing.has(key)) return;
+          items.push({ id: nextId++, text: name, done: false, category: catId });
+          existing.add(key);
+        });
+      });
+      render();
+    });
+  });
+
+  clearBtn.addEventListener("click", () => {
+    if (items.length === 0) return;
+    if (!confirm("모든 항목을 삭제할까요?")) return;
+    items = [];
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>
